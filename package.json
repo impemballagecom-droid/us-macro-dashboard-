@@ -1,0 +1,11 @@
+{
+  "name": "us-macro-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard macro-eco + earnings + COT pour analyser les catalyseurs du SP500 / ES / MES",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}
