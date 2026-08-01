@@ -24,6 +24,10 @@ exports.handler = async function (event) {
     ]);
 
     const prompt = `Tu es un analyste macro pour un trader de futures MES (Micro E-mini S&P 500) en scalping intraday.
+Voici les données du jour, en JSON brut. Certains indicateurs incluent un champ "release_status"
+("initial" = première publication, pas encore révisée, donc statistiquement moins fiable ;
+"revised" = déjà corrigé) — tiens-en compte dans ta lecture si présent, un chiffre "initial"
+mérite plus de prudence qu'un chiffre "revised".
 Voici les données du jour, en JSON brut :
 
 DONNÉES FRED (taux, inflation, liquidité) :

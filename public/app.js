@@ -38,8 +38,12 @@ async function loadFred() {
         if (!val || !val.latest) return "";
         const d = val.delta;
         const arrow = d > 0 ? "▲" : d < 0 ? "▼" : "—";
-        return `<div class="row">
-          <span class="label">${LABELS[key] || key}</span>
+        const srcTitle = val.source ? `${val.source} — ${val.frequency || ""}` : "";
+        const statusBadge = val.release_status && val.release_status !== "unknown"
+          ? `<span class="status-badge status-${val.release_status}">${val.release_status === "initial" ? "Initial" : "Révisé"}</span>`
+          : "";
+        return `<div class="row" title="${srcTitle}">
+          <span class="label">${LABELS[key] || key}${statusBadge}</span>
           <span class="value">${val.latest.value} <span class="${deltaClass(d)}">${arrow} ${d ?? ""}</span></span>
         </div>`;
       })
