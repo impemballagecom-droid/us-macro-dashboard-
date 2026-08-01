@@ -17,6 +17,7 @@ const LABELS = {
   pce: "PCE",
   unemployment: "Taux chômage",
   nfp: "Non-Farm Payrolls",
+  dxy: "DXY (Dollar Index)",
 };
 
 function deltaClass(delta) {
@@ -111,7 +112,84 @@ async function loadBrief() {
     const res = await fetch("/api/daily-brief");
     const json = await res.json();
     if (json.error) throw new Error(json.error);
-    body.textContent = json.brief;
+    body.innerHTML = window.marked ? window.marked.parse(json.brief) : json.brief;
+  } catch (e) {
+    body.innerHTML = `<div class="muted">Erreur: ${e.message}</div>`;
+  }
+}
+
+async function loadGex() {
+  const body = document.getElementById("gex-body");
+  body.innerHTML = '<div class="loading">Chargement... (calcul GEX, peut prendre quelques secondes)</div>';
+  try {
+    const res = await fetch("/api/options-gex");
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    const cls = json.totalGexEstimate >= 0 ? "delta-up" : "delta-down";
+    body.innerHTML = `
+      <div class="row"><span class="label">Spot SPX</span><span class="value">${json.spot}</span></div>
+      <div class="row"><span class="label">GEX total (estimé)</span><span class="value ${cls}">${json.totalGexEstimate.toLocaleString()}</span></div>
+      <div class="row"><span class="label">Régime</span><span class="value">${json.regime}</span></div>
+      <div class="row"><span class="label">Zero Gamma Level</span><span class="value">${json.zeroGammaLevel ? json.zeroGammaLevel.toFixed(0) : "N/A"}</span></div>
+      <div class="muted" style="margin-top:8px;">${json.disclaimer}</div>
+    `;
+  } catch (e) {
+    body.innerHTML = `<div class="muted">Erreur: ${e.message}</div>`;
+  }
+}
+
+async function loadPolymarket() {
+  const body = document.getElementById("polymarket-body");
+  body.innerHTML = '<div class="loading">Chargement...</div>';
+  try {
+    const res = await fetch("/api/polymarket");
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    if (!json.markets.length) {
+      body.innerHTML = '<div class="muted">Aucun marché macro/Fed pertinent trouvé actuellement.</div>';
+      return;
+    }
+
+    body.innerHTML = json.markets
+      .map((m) => {
+        const outcomesHtml = m.outcomes
+          .map((o) => `<span>${o.outcome}: ${o.probability != null ? o.probability + "%" : "?"}</span>`)
+          .join("");
+        return `<div class="market-item">
+          <div class="q">${m.question}</div>
+          <div class="outcomes">${outcomesHtml}</div>
+        </div>`;
+      })
+      .join("");
+  } catch (e) {
+    body.innerHTML = `<div class="muted">Erreur: ${e.message}</div>`;
+  }
+}
+
+async function loadNews() {
+  const body = document.getElementById("news-body");
+  body.innerHTML = '<div class="loading">Chargement...</div>';
+  try {
+    const res = await fetch("/api/news-feed");
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    if (!json.items.length) {
+      body.innerHTML = '<div class="muted">Aucune actualité récupérée.</div>';
+      return;
+    }
+
+    body.innerHTML = json.items
+      .slice(0, 10)
+      .map(
+        (item) => `<div class="news-item">
+          <a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
+          <span class="src">${item.source}</span>
+        </div>`
+      )
+      .join("");
   } catch (e) {
     body.innerHTML = `<div class="muted">Erreur: ${e.message}</div>`;
   }
@@ -121,3 +199,6 @@ async function loadBrief() {
 loadFred();
 loadEarnings();
 loadCot();
+loadGex();
+loadPolymarket();
+loadNews();

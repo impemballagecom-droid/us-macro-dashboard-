@@ -6,6 +6,7 @@
 <title>MES/// Macro Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <style>
   :root {
     --bg: #0a0c0f;
@@ -106,9 +107,75 @@
   .delta-down { color: var(--red); }
   .brief-panel { grid-column: 1 / -1; }
   .brief-text {
-    white-space: pre-wrap;
-    line-height: 1.6;
+    line-height: 1.65;
     font-size: 14px;
+  }
+  .brief-text h1, .brief-text h2, .brief-text h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--amber);
+    letter-spacing: 0.5px;
+    margin: 20px 0 10px;
+  }
+  .brief-text h1:first-child, .brief-text h2:first-child, .brief-text h3:first-child {
+    margin-top: 0;
+  }
+  .brief-text p { margin: 8px 0; }
+  .brief-text ul, .brief-text ol { margin: 8px 0; padding-left: 22px; }
+  .brief-text li { margin: 4px 0; }
+  .brief-text strong { color: var(--text); font-weight: 700; }
+  .brief-text hr {
+    border: none;
+    border-top: 1px solid var(--panel-border);
+    margin: 16px 0;
+  }
+  .brief-text table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .brief-text th, .brief-text td {
+    border: 1px solid var(--panel-border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .brief-text th {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--amber);
+    background: #0d1015;
+  }
+  .news-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed #1c222b;
+    font-size: 13px;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-item a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .news-item a:hover { color: var(--amber); }
+  .news-item .src {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-top: 2px;
+  }
+  .market-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed #1c222b;
+    font-size: 13px;
+  }
+  .market-item:last-child { border-bottom: none; }
+  .market-item .q { margin-bottom: 4px; }
+  .market-item .outcomes {
+    display: flex;
+    gap: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
   }
   .muted { color: var(--muted); font-size: 12px; }
   .loading { color: var(--muted); font-size: 13px; font-style: italic; }
@@ -161,6 +228,30 @@
       <button class="refresh" onclick="loadCot()">REFRESH</button>
     </div>
     <div class="panel-body" id="cot-body"><div class="loading">Chargement...</div></div>
+  </div>
+
+  <div class="panel" id="panel-gex">
+    <div class="panel-header">
+      <span class="eyebrow">GEX Estimé — SPX</span>
+      <button class="refresh" onclick="loadGex()">REFRESH</button>
+    </div>
+    <div class="panel-body" id="gex-body"><div class="loading">Chargement...</div></div>
+  </div>
+
+  <div class="panel" id="panel-polymarket">
+    <div class="panel-header">
+      <span class="eyebrow">Polymarket — Probabilités</span>
+      <button class="refresh" onclick="loadPolymarket()">REFRESH</button>
+    </div>
+    <div class="panel-body" id="polymarket-body"><div class="loading">Chargement...</div></div>
+  </div>
+
+  <div class="panel" id="panel-news">
+    <div class="panel-header">
+      <span class="eyebrow">Fed / Maison Blanche / News</span>
+      <button class="refresh" onclick="loadNews()">REFRESH</button>
+    </div>
+    <div class="panel-body" id="news-body"><div class="loading">Chargement...</div></div>
   </div>
 
   <div class="panel brief-panel" id="panel-brief">

@@ -16,6 +16,7 @@ const SERIES = {
   pce: "PCEPI",                // Inflation PCE (préférée par la Fed)
   unemployment: "UNRATE",      // Taux de chômage
   nfp: "PAYEMS",                // Non-Farm Payrolls
+  dxy: "DTWEXBGS",             // Dollar Index (Trade Weighted, Broad)
 };
 
 async function fetchSeries(seriesId, apiKey) {
